@@ -52,6 +52,7 @@ body{padding-left:80px}
 </main>
 <main id="calc" hidden><h1 style="font-size:1.6rem;margin-top:0">MUTATION CALCULATOR</h1>
 <div style="text-align:left">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-best="0">Best damage combo</button><button type="button" data-best="1">Best HP combo</button></div>
 <div id="picks" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0"></div>
 <p>Optional: enter your base stats to see the final numbers.</p>
 <label>Base damage<input id="bd" type="number" min="0" placeholder="Optional" style="margin:4px 0 12px"></label>
@@ -143,6 +144,15 @@ function calc(){
 }
 document.getElementById("calc").addEventListener("input",calc);
 document.getElementById("calc").addEventListener("change",calc);
+// fills the boxes with the 3 highest multipliers; ties go to the higher damage
+for(const b of document.querySelectorAll("[data-best]"))b.onclick=()=>{
+	const i=Number(b.dataset.best);
+	const top=Object.keys(muts).sort((x,y)=>muts[y][i]-muts[x][i]||muts[y][0]-muts[x][0]);
+	// clear first so no option is still disabled
+	for(const s of picks)for(const o of s.options)o.disabled=false;
+	picks.forEach((s,n)=>s.value=top[n]);
+	calc();
+};
 calc();
 // Sidebar tabs
 const tabs={"#calculator":"calc","#home":"home","#codes":"codes","#mutations":"mutations","#update-log":"log"};
